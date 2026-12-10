@@ -27,14 +27,53 @@ def event_sensor():
             print (sensor)
             yield 'data: %s\n\n' % str(data_json)
             last_value[0] = temperatura
-            #flash('Actualizado sensor de temperatura')
-             
-        
+            #flash('Actualizado sensor de temperatura') 
         """PARTE 2: ARRIBA TIENE UN EJEMPLO DE ATUALIZACIÓN DEL SENSOR DE TEMPERATURA POR SSE CUANDO
         SE HA ACTUALIZADO EL VALOR EN LA BASE DE DATOS
         ESCRIBA LE CODIGO PARA EL RESTO DE SENSORES """
 
-       
+        cursor.execute ("select valor from sensors where nombre='humidity' order by time desc")
+        humedad=int(cursor.fetchone()[0])
+        if humedad!=last_value[1]:
+            sensor={"tipo":"humedad", "valor":humedad}
+            data_json=json.dumps(sensor)
+            print(sensor)
+            yield 'data: %s\n\n' % str(data_json)
+            last_value[1]=humedad
+            #flash('Actualizado sensor de humedad')
+
+        cursor.execute ("select valor from sensors where nombre='light' order by time desc")
+        luz=int(cursor.fetchone()[0])
+        if luz!=last_value[2]:
+            sensor={"tipo":"luz", "valor":luz}
+            data_json=json.dumps(sensor)
+            print(sensor)
+            yield 'data: %s\n\n' % str(data_json)
+            last_value[2]=luz
+            #flash('Actualizado sensor de luz')
+
+        cursor.execute ("select valor from sensors where nombre='sound' order by time desc")
+        sonido=int(cursor.fetchone()[0])
+        if sonido!=last_value[3]:
+            sensor={"tipo":"sonido", "valor":sonido}
+            data_json=json.dumps(sensor)
+            print(sensor)
+            yield 'data: %s\n\n' % str(data_json)
+            last_value[3]=sonido
+            #flash('Actualizado sensor de ruido')
+
+        cursor.execute ("select valor from sensors where nombre='motion' order by time desc")
+        movimiento=int(cursor.fetchone()[0])
+        if movimiento!=last_value[4]:
+            sensor={"tipo":"movimiento", "valor":movimiento}
+            data_json=json.dumps(sensor)
+            print(sensor)
+            yield 'data: %s\n\n' % str(data_json)
+            last_value[4]=movimiento
+            #flash('Actualizado sensor de movimiento')
+
+        time.sleep(1)
+
 @app.route('/update_sensor')
 def sse_request():    
     return Response(event_sensor(), mimetype='text/event-stream')
