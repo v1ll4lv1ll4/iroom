@@ -72,6 +72,8 @@ def event_sensor():
             last_value[4]=movimiento
             #flash('Actualizado sensor de movimiento')
 
+        cursor.close()
+        conn.close()
         time.sleep(1)
 
 @app.route('/update_sensor')
