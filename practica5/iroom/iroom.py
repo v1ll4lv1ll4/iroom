@@ -62,7 +62,7 @@ def event_sensor():
             last_value[3]=sonido
             #flash('Actualizado sensor de ruido')
 
-        cursor.execute ("select valor from sensors where nombre='motion' order by time desc")
+        cursor.execute ("SELECT valor FROM sensors WHERE nombre='motion' ORDER BY TIME DESC")
         movimiento=int(cursor.fetchone()[0])
         if movimiento!=last_value[4]:
             sensor={"tipo":"movimiento", "valor":movimiento}
@@ -118,11 +118,22 @@ def iluminacion():
 
 @app.route('/setcolor', methods=['GET'])
 def setcolor():
-    
-    """
-        PARTE 3: INSERTE AQUI EL CÓDIGO PARA GUARDAR EL COLOR DE LA BASE DE DATOS 
-        CUANDO SE RECIBE DESDE EL CLIENTE POR AJAX
-    """ 
+    color=request.args.get('color')
+    red=int(color[1:3], 16)
+    green=int(color[3:5], 16)
+    blue=int(color[5:], 16)
+    conn=mysql.connect()
+    cursor=conn.cursor()
+    cursor.execute("INSERT INTO sensors(nombre, valor) VALUES (%s, %s)",('red', red))
+    cursor.execute("INSERT INTO sensors(nombre, valor) VALUES (%s, %s)",('green', green))
+    cursor.execute("INSERT INTO sensors(nombre, valor) VALUES (%s, %s)",('blue', blue))
+    conn.commit()
+    cursor.close()
+    conn.close()
+    print({'color':color, 'rojo':red, 'verde':green, 'azul':blue})
+    return jsonify(color=color, red=red, green=green, blue=blue)
+
+
 @app.route('/URL/<codigo>')
 def url(codigo):
     if not session.get('logged_in'):
