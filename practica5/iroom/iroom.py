@@ -123,6 +123,20 @@ def setcolor():
         PARTE 3: INSERTE AQUI EL CÓDIGO PARA GUARDAR EL COLOR DE LA BASE DE DATOS 
         CUANDO SE RECIBE DESDE EL CLIENTE POR AJAX
     """ 
+@app.route('/URL/<codigo>')
+def url(codigo):
+    if not session.get('logged_in'):
+        flash('Debes iniciar sesión para usar el recortador de URLs')
+        return redirect(url_for('login'))
+    conn=mysql.connect()
+    cursor=conn.cursor()
+    cursor.execute("SELECT url FROM urls WHERE codigo = %s", (codigo,))
+    fila=cursor.fetchone()
+    cursor.close()
+    conn.close()
+    if fila is None:
+        return redirect(url_for('main'))
+    return redirect(fila[0], code=302)
 
 if __name__=='__main__':
     with app.test_request_context():
